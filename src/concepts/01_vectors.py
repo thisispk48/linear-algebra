@@ -75,7 +75,11 @@ class Vectors(Scene):
 
     def _title(self, text):
         """A readable section caption pinned to the top edge."""
-        caption = Text(text, font_size=32).to_edge(UP)
+        safe_text = text.replace("&", r"\&") if ("&" in text and r"\&" not in text) else text
+        if any(tok in safe_text for tok in ["\\", "$", "_", "^", "{", "}"]):
+            caption = MathTex(safe_text, font_size=36).to_edge(UP)
+        else:
+            caption = Text(text, font_size=32).to_edge(UP)
         caption.add_background_rectangle(color=BLACK, opacity=0.7, buff=0.12)
         return caption
 
@@ -88,11 +92,13 @@ class Vectors(Scene):
         lines.add_background_rectangle(color=BLACK, opacity=0.7, buff=0.12)
         return lines
 
-    def _reset(self):
-        """Fade out everything except the persistent grid before the next section."""
+    def _reset(self, keep_plane=True):
+        """Fade out non-grid mobjects before the next section."""
         leftovers = [m for m in self.mobjects if m is not self.plane]
         if leftovers:
             self.play(*[FadeOut(m) for m in leftovers])
+        if not keep_plane and self.plane in self.mobjects:
+            self.play(FadeOut(self.plane))
 
     # --- 1. a vector -------------------------------------------------------
 
@@ -337,7 +343,10 @@ class Vectors(Scene):
 
     def _summary(self):
         title = self._title("Summary: Vectors & Operations")
-        self.play(FadeIn(title))
+        if self.plane in self.mobjects:
+            self.play(FadeOut(self.plane), FadeIn(title))
+        else:
+            self.play(FadeIn(title))
 
         note = self._note(
             r"\text{Vectors represent direction and magnitude } \cdot \text{ Visual foundation for linear algebra}"

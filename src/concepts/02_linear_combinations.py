@@ -62,7 +62,11 @@ class LinearCombinations(Scene):
 
     def _title(self, text):
         """A readable section caption pinned to the top edge."""
-        caption = Text(text, font_size=32).to_edge(UP)
+        safe_text = text.replace("&", r"\&") if ("&" in text and r"\&" not in text) else text
+        if any(tok in safe_text for tok in ["\\", "$", "_", "^", "{", "}"]):
+            caption = MathTex(safe_text, font_size=36).to_edge(UP)
+        else:
+            caption = Text(text, font_size=32).to_edge(UP)
         caption.add_background_rectangle(color=BLACK, opacity=0.7, buff=0.12)
         return caption
 
@@ -349,7 +353,10 @@ class LinearCombinations(Scene):
 
     def _summary(self):
         title = self._title("Summary: Linear Combinations")
-        self.play(FadeIn(title))
+        if self.plane in self.mobjects:
+            self.play(FadeOut(self.plane), FadeIn(title))
+        else:
+            self.play(FadeIn(title))
 
         note = self._note(
             r"\text{Linear Combinations } \alpha\vec{u} + \beta\vec{v} \cdot \text{ Scaling and adding vectors to reach space}"

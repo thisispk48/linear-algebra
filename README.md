@@ -80,16 +80,22 @@ Follow these so the project stays consistent and easy to extend (for humans and 
 
 **Captions & Pedagogical Scoping (Strict Rules)**
 - **Never invent on-screen text.** Do not add or change any title, note, or label wording without the user's explicit approval — always ask for the exact wording first.
+- **Mandatory LaTeX Math Rendering (GLOBAL MANDATORY RULE):** NEVER use raw ASCII text or plain `Text()` for mathematical symbols, vector spaces, or vector notation (e.g. NEVER write raw `R, R^2, R^n, U ∩ V, u+v`). EVERY title, caption, note, and label containing ANY math symbol, vector, or set notation MUST be rendered using LaTeX math (`MathTex`) with proper LaTeX formatting (`\mathbb{R}, \mathbb{R}^2, \mathbb{R}^n, \vec{v}, U \cap V`). Plain `Text()` for math titles or notes is strictly prohibited.
 - **Strict Curriculum Scoping (Do Not Jump the Gun):** NEVER introduce terminology, notation, or concepts that the series hasn't defined yet (e.g., avoid matrices, matrix multiplication, transformation matrices, or basis changes until explicitly introduced by the curriculum). Stick strictly to currently established concepts (e.g., column vectors $\begin{bmatrix} x \\ y \end{bmatrix}$, linear combinations $\alpha\vec{u}+\beta\vec{v}$, span, linear independence).
-- **Typography Consistency:** Always format bottom notes and captions using `MathTex(r"\text{...}")` for uniform LaTeX Computer Modern rendering across all videos. Avoid raw system font `Text()` for notes containing math symbols or vector names.
+- **Typography Consistency:** Always format bottom notes and captions using `MathTex(r"\text{...}")` for uniform LaTeX Computer Modern rendering across all videos.
 - Use rigorous notation: vectors are typeset with LaTeX arrows (`\vec{v}`); scalars are Greek letters ($\alpha, \beta, \gamma$); vectors are $u, v, w$.
+- **Exact Mathematical Definition Rule:** Always state core definitions with strict mathematical precision (e.g. *"A non-empty subset S of a Vector Space V is a Subspace..."*).
 
 **Visual Foundations & Edge Cases (Strict Base Rules)**
 - **Spatial Layout Zone Rule (GLOBAL BASE RULE):**
   - **Top Zone ($y > 3.0$):** Exclusively reserved for section titles (`_title()`).
   - **Bottom Zone ($y < -2.8$):** Exclusively reserved for section notes (`_note()`).
   - **Middle Zone ($-2.5 \le y \le 2.0$):** Reserved for vector geometry. Upward-pointing vectors (e.g. $[1, 2, 0]$) must place labels off-axis (`RIGHT` or `DR`) so labels stay below $y = 2.0$ and never collide with top titles or question boxes. Always fade out previous label groups before creating new text prompts.
+- **Background Plane Control Rule (GLOBAL MANDATORY RULE):** When presenting pure text, formula cards, set definitions, or summary lists without active geometric vectors, hide (`FadeOut`) the `NumberPlane` grid plane so text renders cleanly on a dark background without grid lines cutting through. Bring back (`FadeIn`) the `NumberPlane` grid ONLY when animating spatial geometry, vectors, lines, coordinate axes, or vector arithmetic.
+- **Interactive Pedagogical Pacing Rule (GLOBAL MANDATORY RULE):** Never dump all 3 vector space conditions at once. Present each condition sequentially: `Condition 1 -> Visual -> Pause (wait(1.8)) -> Condition 2 -> Visual -> Pause -> Condition 3 -> Visual -> Pause -> Conclusion`. Deliberate pauses (`self.wait(1.8)`) after each visual are mandatory for viewer reflection.
+- **Origin Alignment & Dynamic Sampling Rule:** In Condition 2 (Addition), vectors $\vec{u}$ and $\vec{v}$ MUST both originate at the origin $(0,0)$. Tip-to-tail / parallelogram construction is drawn from the origin. Sample 3–4 vector pairs dynamically per concept rather than static snapshots. Drive scalar scaling continuously ($c \in [-2, 2]$) using `ValueTracker`.
 - **Zero Visual Pass-Through (GLOBAL BASE RULE):** NO line, vector shaft, arrow, or grid element may cut through any text, label, or math expression. All text labels must be protected by a `BackgroundRectangle(fill_opacity=0.85, buff=0.08)`.
+- **Summary Box Screen Bounds Rule (Zero Cutoff Rule):** Summary text cards must NEVER exceed screen width ($12.0$ units). Always check `if summary_box.width > 12.0: summary_box.scale_to_fit_width(12.0)` or split long lines into concise multi-line math text so text NEVER cuts off at screen edges.
 - **Dim Base Vector Reference Rule:** When animating a scaling or moving vector ($\alpha\vec{v}$ or $\beta\vec{v}$), always keep the original base vector $\vec{v}$ visible as a static, dimmed reference arrow (`opacity = 0.35`). The viewer must never lose track of the underlying unit/base vector while the darker dynamic vector sweeps.
 - **Component Projections:** Use `component_breakdown()` from `utils.py` to visually project vectors into horizontal ($x$) and vertical ($y$) component arrows when explaining coordinate mechanics.
 - **Zero Vector Edge Cases:** Always address the zero vector ($\vec{0} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}$) edge case (magnitude 0, origin point) when discussing scalar multiples, spans, or linear dependence.
@@ -102,6 +108,7 @@ Follow these so the project stays consistent and easy to extend (for humans and 
 
 **Scene building**
 - Start every scene from a shared `create_plane()` grid; keep it persistent and fade only the per-section mobjects between sections (a `_reset()` helper).
+- Every concept scene file MUST end with a dedicated `_summary()` section called at the end of `construct()`, recapping all key concepts on a clean dark background (`FadeOut(self.plane)`).
 - Add readable captions: a title pinned to the top edge, an explanatory note at the bottom, both on a semi-transparent black background rectangle for legibility on the dark theme.
 - Use tip-to-tail arrows for addition/subtraction and show the construction (slide copies, parallelogram) before revealing the result.
 - For continuously changing quantities (e.g. a scaling factor), drive them with a `ValueTracker` + `always_redraw`, and display live numbers with `DecimalNumber` — **never** rebuild `MathTex`/`Tex` every frame (LaTeX recompiles are slow).

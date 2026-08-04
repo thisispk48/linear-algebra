@@ -45,7 +45,11 @@ class SpanAndIndependence(Scene):
 
     def _title(self, text):
         """A readable section caption pinned to the top edge."""
-        caption = Text(text, font_size=32).to_edge(UP)
+        safe_text = text.replace("&", r"\&") if ("&" in text and r"\&" not in text) else text
+        if any(tok in safe_text for tok in ["\\", "$", "_", "^", "{", "}"]):
+            caption = MathTex(safe_text, font_size=36).to_edge(UP)
+        else:
+            caption = Text(text, font_size=32).to_edge(UP)
         caption.add_background_rectangle(color=BLACK, opacity=0.7, buff=0.12)
         return caption
 
@@ -58,17 +62,27 @@ class SpanAndIndependence(Scene):
         lines.add_background_rectangle(color=BLACK, opacity=0.7, buff=0.12)
         return lines
 
-    def _reset(self):
-        """Fade out everything except the persistent grid before the next section."""
+    def _reset(self, keep_plane=True):
+        """Fade out non-grid mobjects before the next section."""
         leftovers = [m for m in self.mobjects if m is not self.plane]
         if leftovers:
             self.play(*[FadeOut(m) for m in leftovers])
+        if not keep_plane and self.plane in self.mobjects:
+            self.play(FadeOut(self.plane))
+
+    def _ensure_plane(self):
+        """Ensure grid plane is visible for geometric sections."""
+        if self.plane not in self.mobjects:
+            self.play(FadeIn(self.plane), run_time=1.0)
 
     # --- 1. formal definition of span ---------------------------------------
 
     def _span_definition(self):
         title = self._title("The Span of Vectors")
-        self.play(FadeIn(title))
+        if self.plane in self.mobjects:
+            self.play(FadeOut(self.plane), FadeIn(title))
+        else:
+            self.play(FadeIn(title))
 
         note = self._note(
             r"\text{The Span of a set of vectors is the set of all possible linear combinations}"
@@ -93,6 +107,7 @@ class SpanAndIndependence(Scene):
     def _span_in_2d(self):
         title = self._title("Span of Vector Sets in 2D")
         self.play(FadeIn(title))
+        self._ensure_plane()
 
         # (a) Singleton set with Zero Vector -> Origin
         note1 = self._note(r"\text{Set containing only the Zero Vector } \{ \vec{0} \} \longrightarrow \text{Origin (a single point)}")
@@ -344,7 +359,10 @@ class SpanAndIndependence(Scene):
 
     def _summary(self):
         title = self._title("Summary: Span & Independence")
-        self.play(FadeIn(title))
+        if self.plane in self.mobjects:
+            self.play(FadeOut(self.plane), FadeIn(title))
+        else:
+            self.play(FadeIn(title))
 
         note = self._note(
             r"\text{Independent vectors add new directions } \cdot \text{ Dependent vectors are geometrically redundant}"
